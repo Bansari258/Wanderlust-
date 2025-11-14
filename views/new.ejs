@@ -1,0 +1,171 @@
+<% layout('layout') %>
+
+<div class="container my-5 py-4">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="mb-2" style="font-weight: 700; color: #222222; font-size: 2.5rem;">
+            List Your Space
+        </h1>
+        <p class="text-muted" style="font-size: 1.1rem;">Share your place with travelers from around the world</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <!-- Progress Header -->
+                <div class="px-4 pt-4 pb-3" style="background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);">
+                    <div class="d-flex align-items-center text-white">
+                        <i class="bi bi-house-add-fill me-3" style="font-size: 2rem;"></i>
+                        <div>
+                            <h4 class="mb-0" style="font-weight: 600;">Create New Listing</h4>
+                            <p class="mb-0" style="font-size: 0.9rem; opacity: 0.9;">Fill in the details below</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form action="/listings" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
+                        
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Property Title <span style="color: #FF385C;">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="listing[title]"
+                                placeholder="e.g., Cozy Beach House with Ocean View" required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                            <div class="form-text">Choose a catchy title that highlights your property's best feature</div>
+                            <div class="invalid-feedback">Please provide a title for your listing.</div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Description <span style="color: #FF385C;">*</span>
+                            </label>
+                            <textarea class="form-control" id="description" name="listing[description]" rows="5"
+                                placeholder="Describe your property, amenities, nearby attractions..." required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;"></textarea>
+                            <div class="form-text">Minimum 50 characters. Be descriptive and honest!</div>
+                            <div class="invalid-feedback">Please provide a detailed description.</div>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="mb-4">
+                            <label for="image" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Property Photos
+                            </label>
+                            <div class="upload-area p-4 text-center" 
+                                style="border: 2px dashed #DDDDDD; border-radius: 12px; background: #F7F7F7; cursor: pointer; transition: all 0.3s ease;"
+                                onmouseover="this.style.borderColor='#FF385C'; this.style.background='#FFF5F7'"
+                                onmouseout="this.style.borderColor='#DDDDDD'; this.style.background='#F7F7F7'">
+                                <i class="bi bi-cloud-upload" style="font-size: 3rem; color: #FF385C;"></i>
+                                <p class="mt-3 mb-2" style="font-weight: 500; color: #222222;">Click to upload or drag and drop</p>
+                                <p class="mb-0 text-muted" style="font-size: 0.875rem;">PNG, JPG up to 10MB</p>
+                                <input type="file" class="form-control d-none" id="image" name="image" accept="image/*"
+                                    onchange="updateFileName(this)">
+                                <label for="image" class="btn btn-sm mt-3 px-4" 
+                                    style="background: white; color: #FF385C; border: 2px solid #FF385C; border-radius: 8px; font-weight: 500;">
+                                    Choose File
+                                </label>
+                                <div id="file-name" class="mt-2 text-muted" style="font-size: 0.875rem;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Price and Country Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="price" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                    Price per Night <span style="color: #FF385C;">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text" style="background: #F7F7F7; border: 2px solid #DDDDDD; border-right: none; font-weight: 600; color: #222222;">₹</span>
+                                    <input type="number" class="form-control" id="price" name="listing[price]"
+                                        placeholder="1000" min="0" required
+                                        style="border: 2px solid #DDDDDD; border-left: none; padding: 12px 16px;">
+                                    <div class="invalid-feedback">Please provide a valid price.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="country" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                    Country <span style="color: #FF385C;">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="country" name="listing[country]"
+                                    placeholder="India" required
+                                    style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                                <div class="invalid-feedback">Please provide a country.</div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-4">
+                            <label for="location" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                <i class="bi bi-geo-alt-fill me-1" style="color: #FF385C;"></i>
+                                Location <span style="color: #FF385C;">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="location" name="listing[location]"
+                                placeholder="e.g., Goa, Baga Beach" required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                            <div class="form-text">Be specific to help guests find your place</div>
+                            <div class="invalid-feedback">Please provide a location.</div>
+                        </div>
+
+                        <hr class="my-4" style="border-color: #DDDDDD;">
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-lg py-3" 
+                                style="background: linear-gradient(90deg, #FF385C 0%, #E31C5F 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(255, 56, 92, 0.3);">
+                                <i class="bi bi-check-circle me-2"></i>Create Listing
+                            </button>
+                            <a href="/listings" class="btn btn-lg py-3" 
+                                style="background: white; color: #222222; border: 2px solid #DDDDDD; border-radius: 8px; font-weight: 600;">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0" style="background: #F7F7F7; border-radius: 12px;">
+                <div class="card-body p-4">
+                    <h6 style="font-weight: 600; color: #222222;">
+                        <i class="bi bi-info-circle me-2" style="color: #FF385C;"></i>Need Help?
+                    </h6>
+                    <p class="mb-0 text-muted" style="font-size: 0.9rem;">
+                        Check out our <a href="#" style="color: #FF385C; text-decoration: none; font-weight: 500;">hosting guide</a> 
+                        or <a href="#" style="color: #FF385C; text-decoration: none; font-weight: 500;">contact support</a> for assistance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const fileNameDiv = document.getElementById('file-name');
+        if (input.files && input.files[0]) {
+            fileNameDiv.textContent = '✓ ' + input.files[0].name;
+            fileNameDiv.style.color = '#FF385C';
+            fileNameDiv.style.fontWeight = '500';
+        }
+    }
+
+    // Form validation
+    (function() {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>

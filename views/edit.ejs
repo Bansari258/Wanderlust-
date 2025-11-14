@@ -1,0 +1,210 @@
+<% layout('layout') %>
+
+<div class="container my-5 py-4">
+    <!-- Header with Back Button -->
+    <div class="mb-4">
+        <a href="/listings/<%= listing._id %>" class="text-decoration-none d-inline-flex align-items-center mb-3" 
+            style="color: #222222; font-weight: 500;">
+            <i class="bi bi-chevron-left me-2"></i>
+            <span>Back to listing</span>
+        </a>
+        <h1 class="mb-2" style="font-weight: 700; color: #222222; font-size: 2.5rem;">
+            Edit Your Listing
+        </h1>
+        <p class="text-muted" style="font-size: 1.1rem;">Update your property details</p>
+    </div>
+
+    <div class="row">
+        <!-- Preview Column -->
+        <div class="col-lg-4 mb-4">
+            <div class="position-sticky" style="top: 100px;">
+                <div class="card shadow border-0" style="border-radius: 16px; overflow: hidden;">
+                    <div class="px-4 pt-4 pb-3" style="background: #FFA500;">
+                        <h5 class="text-white mb-0" style="font-weight: 600;">
+                            <i class="bi bi-eye me-2"></i>Current Listing
+                        </h5>
+                    </div>
+                    <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>" 
+                        alt="<%= listing.title %>" 
+                        style="width: 100%; height: 250px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <h6 class="mb-2" style="font-weight: 600; color: #222222;">
+                            <%= listing.title %>
+                        </h6>
+                        <p class="mb-2 text-muted" style="font-size: 0.875rem;">
+                            <i class="bi bi-geo-alt me-1"></i><%= listing.location %>, <%= listing.country %>
+                        </p>
+                        <p class="mb-0" style="font-weight: 600; color: #222222;">
+                            ₹<%= listing.price.toLocaleString() %> 
+                            <span style="font-size: 0.875rem; font-weight: 400; color: #717171;">/ night</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-3 border-0" style="border-radius: 12px; background: #FFF3CD;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Note:</strong> Changes will be visible to guests immediately after saving.
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Column -->
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <!-- Header -->
+                <div class="px-4 pt-4 pb-3" style="background: #FFA500;">
+                    <div class="d-flex align-items-center text-white">
+                        <i class="bi bi-pencil-square me-3" style="font-size: 2rem;"></i>
+                        <div>
+                            <h4 class="mb-0" style="font-weight: 600;">Update Listing Details</h4>
+                            <p class="mb-0" style="font-size: 0.9rem; opacity: 0.9;">Make changes to your property information</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
+                        
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Property Title <span style="color: #FF385C;">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="listing[title]"
+                                value="<%= listing.title %>" required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                            <div class="invalid-feedback">Please provide a title for your listing.</div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Description <span style="color: #FF385C;">*</span>
+                            </label>
+                            <textarea class="form-control" id="description" name="listing[description]" rows="5" required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;"><%= listing.description %></textarea>
+                            <div class="form-text">Describe your property, amenities, and nearby attractions</div>
+                            <div class="invalid-feedback">Please provide a detailed description.</div>
+                        </div>
+
+                        <!-- Current Image Preview -->
+                        <div class="mb-4">
+                            <label class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Current Photo
+                            </label>
+                            <div class="position-relative d-inline-block">
+                                <img src="<%= listing.image.url || '' %>" alt="Current listing" 
+                                    style="width: 200px; height: 140px; object-fit: cover; border-radius: 12px; border: 2px solid #DDDDDD;">
+                                <div class="position-absolute top-0 start-0 m-2 px-2 py-1" 
+                                    style="background: rgba(0,0,0,0.6); color: white; font-size: 0.75rem; border-radius: 6px; font-weight: 500;">
+                                    <i class="bi bi-image me-1"></i>Current
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload New Image -->
+                        <div class="mb-4">
+                            <label for="image" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                Upload New Photo (Optional)
+                            </label>
+                            <div class="upload-area p-4 text-center" 
+                                style="border: 2px dashed #DDDDDD; border-radius: 12px; background: #F7F7F7; cursor: pointer; transition: all 0.3s ease;"
+                                onmouseover="this.style.borderColor='#FFA500'; this.style.background='#FFF8E7'"
+                                onmouseout="this.style.borderColor='#DDDDDD'; this.style.background='#F7F7F7'">
+                                <i class="bi bi-cloud-upload" style="font-size: 2.5rem; color: #FFA500;"></i>
+                                <p class="mt-3 mb-2" style="font-weight: 500; color: #222222;">Replace with a new photo</p>
+                                <p class="mb-0 text-muted" style="font-size: 0.875rem;">PNG, JPG up to 10MB</p>
+                                <input type="file" class="form-control d-none" id="image" name="image" accept="image/*"
+                                    onchange="updateFileName(this)">
+                                <label for="image" class="btn btn-sm mt-3 px-4" 
+                                    style="background: white; color: #FFA500; border: 2px solid #FFA500; border-radius: 8px; font-weight: 500;">
+                                    Choose New File
+                                </label>
+                                <div id="file-name" class="mt-2 text-muted" style="font-size: 0.875rem;"></div>
+                            </div>
+                            <div class="form-text">Leave empty to keep the current photo</div>
+                        </div>
+
+                        <!-- Price and Country Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="price" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                    Price per Night <span style="color: #FF385C;">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text" style="background: #F7F7F7; border: 2px solid #DDDDDD; border-right: none; font-weight: 600; color: #222222;">₹</span>
+                                    <input type="number" class="form-control" id="price" name="listing[price]"
+                                        value="<%= listing.price %>" min="0" required
+                                        style="border: 2px solid #DDDDDD; border-left: none; padding: 12px 16px;">
+                                    <div class="invalid-feedback">Please provide a valid price.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="country" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                    Country <span style="color: #FF385C;">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="country" name="listing[country]"
+                                    value="<%= listing.country %>" required
+                                    style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                                <div class="invalid-feedback">Please provide a country.</div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-4">
+                            <label for="location" class="form-label" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                <i class="bi bi-geo-alt-fill me-1" style="color: #FF385C;"></i>
+                                Location <span style="color: #FF385C;">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="location" name="listing[location]"
+                                value="<%= listing.location %>" required
+                                style="border: 2px solid #DDDDDD; border-radius: 8px; padding: 12px 16px;">
+                            <div class="invalid-feedback">Please provide a location.</div>
+                        </div>
+
+                        <hr class="my-4" style="border-color: #DDDDDD;">
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-lg py-3" 
+                                style="background: linear-gradient(90deg, #FFA500 0%, #FF8C00 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                            <a href="/listings/<%= listing._id %>" class="btn btn-lg py-3" 
+                                style="background: white; color: #222222; border: 2px solid #DDDDDD; border-radius: 8px; font-weight: 600;">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const fileNameDiv = document.getElementById('file-name');
+        if (input.files && input.files[0]) {
+            fileNameDiv.textContent = '✓ ' + input.files[0].name;
+            fileNameDiv.style.color = '#FFA500';
+            fileNameDiv.style.fontWeight = '500';
+        }
+    }
+
+    // Form validation
+    (function() {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>

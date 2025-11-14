@@ -1,0 +1,162 @@
+<% layout('layout') %>
+
+    <!-- Hero Section -->
+    <div class="hero-section position-relative"
+        style="background: linear-gradient(135deg, #FF385C 0%, #E31C5F 50%, #BD1E59 100%); overflow: hidden;">
+        <div class="container py-5">
+            <div class="row align-items-center min-vh-50">
+                <div class="col-lg-8 mx-auto text-center text-white py-5">
+                    <h1 class="display-3 fw-bold mb-3"
+                        style="font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                        Not sure where to go? Perfect.
+                    </h1>
+                    <p class="lead mb-4 fs-4" style="font-weight: 300; opacity: 0.95;">
+                        Discover amazing places to stay around the world
+                    </p>
+                    <a href="/listings" class="btn btn-lg px-5 py-3 shadow-lg"
+                        style="background: white; color: #FF385C; border-radius: 50px; font-weight: 600; border: none; font-size: 1rem;">
+                        <i class="bi bi-compass me-2"></i>Explore Listings
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Decorative Elements -->
+        <div class="position-absolute"
+            style="bottom: -50px; right: -50px; width: 300px; height: 300px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;">
+        </div>
+        <div class="position-absolute"
+            style="top: -100px; left: -100px; width: 400px; height: 400px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;">
+        </div>
+    </div>
+
+
+
+    <!-- Listings Grid -->
+    <div class="container my-5 py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0" style="font-weight: 600; color: #222222; font-size: 1.75rem;">Featured Stays</h2>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm rounded-pill"
+                    style="border-color: #DDDDDD; color: #717171;">
+                    <i class="bi bi-funnel me-1"></i>Filters
+                </button>
+            </div>
+        </div>
+
+        <% if (listings && listings.length> 0) { %>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <% listings.forEach(listing=> { %>
+                    <div class="col">
+                        <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+                            <div class="listing-card">
+                                <div class="position-relative mb-2">
+                                    <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>"
+                                        class="listing-image" alt="<%= listing.title %>">
+                                   <!-- <div class="z-3">
+                                     <form action="/listings/wishlist/<%= listing._id %>" method="POST">
+                                        <button class="btn btn-sm position-absolute top-0 end-0 m-2 heart-btn"
+                                            style="background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0;">
+                                            <i class="bi bi-heart" style="color: #222222;">Added</i>
+                                        </button>
+                                    </form>
+                                   </div> -->
+                                </div>
+                                <div class="listing-content">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <h6 class="mb-0 listing-title"
+                                            style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                            <%= listing.title %>
+                                        </h6>
+                                    </div>
+                                    <p class="text-muted mb-1" style="font-size: 0.875rem; color: #717171;">
+                                        <i class="bi bi-geo-alt me-1" style="font-size: 0.8rem;"></i>
+                                        <%= listing.location %>
+                                    </p>
+                                    <p class="mb-0">
+                                        <span style="font-weight: 600; color: #222222; font-size: 0.95rem;">₹<%=
+                                                listing.price ? listing.price.toLocaleString() : 'N/A' %></span>
+                                        <span style="font-size: 0.875rem; color: #717171; font-weight: 400;"> /
+                                            night</span>
+                                    </p>
+                                    
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <% }) %>
+            </div>
+            <% } else { %>
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-house-slash" style="font-size: 4rem; color: #DDDDDD;"></i>
+                    </div>
+                    <h4 class="mb-3" style="color: #222222; font-weight: 600;">No listings found</h4>
+                    <p class="text-muted mb-4">Be the first to share an amazing place</p>
+                    <a href="/listings/new" class="btn px-4 py-2"
+                        style="background: #FF385C; color: white; border-radius: 50px; font-weight: 500; border: none;">
+                        <i class="bi bi-plus-circle me-2"></i>Create First Listing
+                    </a>
+                </div>
+                <% } %>
+    </div>
+
+    <style>
+        .min-vh-50 {
+            min-height: 50vh;
+        }
+
+        .category-scroll {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-item {
+            flex-shrink: 0;
+            padding: 8px 0;
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .category-item:hover {
+            border-bottom-color: #DDDDDD;
+        }
+
+        .category-item:hover i,
+        .category-item:hover div {
+            color: #222222 !important;
+        }
+
+        .listing-card {
+            transition: transform 0.2s ease;
+        }
+
+        .listing-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .listing-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .listing-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s ease;
+        }
+
+        .heart-btn:hover i {
+            color: #FF385C !important;
+        }
+    </style>
