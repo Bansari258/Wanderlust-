@@ -1,0 +1,68 @@
+<% layout('layout') %>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold" style="color: #222222;">
+                <i class="bi bi-suitcase-lg me-2" style="color: #FF385C;"></i>My Bookings
+            </h2>
+            <p class="text-muted">View and manage your travel plans</p>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <% if (bookings.length > 0) { %>
+            <% bookings.forEach(booking => { %>
+                <div class="col">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                        <img src="<%= booking.listing.image.url %>" class="card-img-top" style="height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-2" style="color: #222222;"><%= booking.listing.title %></h6>
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-geo-alt me-1"></i><%= booking.listing.location %>
+                            </p>
+                            <div class="mb-3">
+                                <p class="small mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    <strong>Check-in:</strong> <%= new Date(booking.checkIn).toLocaleDateString() %>
+                                </p>
+                                <p class="small mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    <strong>Check-out:</strong> <%= new Date(booking.checkOut).toLocaleDateString() %>
+                                </p>
+                                <p class="small mb-1">
+                                    <i class="bi bi-people me-1"></i>
+                                    <strong>Guests:</strong> <%= booking.guests %>
+                                </p>
+                                <p class="mb-2">
+                                    <strong class="text-dark">Total:</strong>
+                                    <span class="fw-bold" style="color: #FF385C;">₹<%= booking.totalPrice.toLocaleString() %></span>
+                                </p>
+                                <span class="badge rounded-pill px-3 py-2" 
+                                    style="background: <%= booking.status === 'confirmed' ? '#28a745' : booking.status === 'pending' ? '#ffc107' : booking.status === 'completed' ? '#17a2b8' : '#6c757d' %>; color: white;">
+                                    <%= booking.status %>
+                                </span>
+                            </div>
+                            <% if (booking.status === 'pending') { %>
+                                <form action="/user/bookings/<%= booking._id %>/cancel?_method=PUT" method="POST" onsubmit="return confirm('Cancel this booking?')">
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill w-100" type="submit">
+                                        <i class="bi bi-x-circle"></i> Cancel Booking
+                                    </button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-suitcase" style="font-size: 4rem; color: #DDDDDD;"></i>
+                <h5 class="mt-3 mb-2" style="color: #222222;">No bookings yet</h5>
+                <p class="text-muted mb-4">Start exploring amazing places</p>
+                <a href="/listings" class="btn px-4 py-2" style="background: #FF385C; color: white; border-radius: 50px; border: none;">
+                    <i class="bi bi-compass me-2"></i>Explore Listings
+                </a>
+            </div>
+        <% } %>
+    </div>
+</div>

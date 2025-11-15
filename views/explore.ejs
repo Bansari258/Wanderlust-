@@ -1,0 +1,124 @@
+<% layout('layout') %>
+
+<div class="container my-5">
+    <div class="mb-5">
+        <h1 class="display-5 fw-bold mb-3" style="color: #222222;">Explore Listings</h1>
+        <p class="lead text-muted" style="font-size: 1.1rem;">Browse all amazing places to stay</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Search and Filter Sidebar (optional) -->
+        <div class="col-lg-12">
+            <div class="d-flex gap-3 mb-4 flex-wrap">
+                <div class="flex-grow-1">
+                    <form action="/listings" method="GET" class="d-flex gap-2">
+                        <input type="text" name="location" class="form-control" placeholder="Search by location..." 
+                            style="border-radius: 50px; border: 1px solid #DDDDDD; padding: 12px 20px;">
+                        <button type="submit" class="btn px-4 py-2" 
+                            style="background: #FF385C; color: white; border-radius: 50px; border: none; font-weight: 500;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listings Grid -->
+    <% if (listings && listings.length > 0) { %>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            <% listings.forEach(listing => { %>
+                <div class="col">
+                    <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+                        <div class="listing-card h-100 ">
+                            <div class="position-relative mb-3 p-1">
+                                <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>"
+                                    class="listing-image" alt="<%= listing.title %>">
+                                <% if (curUser) { %>
+                                <form action="/listings/wishlist/<%= listing._id %>" method="POST" class="position-absolute top-0 end-0 m-2" onclick="event.stopPropagation();">
+                                    <button type="submit" class="btn btn-sm heart-btn"
+                                        style="background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-heart" style="color: #222222; font-size: 1rem;"></i>
+                                    </button>
+                                </form>
+                                <% } %>
+                            </div>
+                            <div class="listing-content p-3" style="padding: 0 0 12px 0;">
+                                <h6 class="mb-1 listing-title" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                    <%= listing.title %>
+                                </h6>
+                                <p class="text-muted mb-2" style="font-size: 0.875rem; color: #717171;">
+                                    <i class="bi bi-geo-alt me-1" style="font-size: 0.8rem;"></i>
+                                    <%= listing.location %>
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <span style="font-weight: 600; color: #222222; font-size: 0.95rem;">₹<%= listing.price ? listing.price.toLocaleString() : 'N/A' %></span>
+                                        <span style="font-size: 0.875rem; color: #717171;"> / night</span>
+                                    </span>
+                                    <% if (listing.reviews && listing.reviews.length > 0) { %>
+                                    <span style="font-size: 0.85rem; color: #222222;">
+                                        <i class="bi bi-star-fill" style="color: #FF385C;"></i>
+                                        <strong><%= (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / listing.reviews.length).toFixed(1) %></strong>
+                                    </span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-house-slash" style="font-size: 4rem; color: #DDDDDD;"></i>
+            </div>
+            <h4 class="mb-3" style="color: #222222; font-weight: 600;">No listings found</h4>
+            <p class="text-muted mb-4">Try adjusting your search or filters</p>
+        </div>
+    <% } %>
+</div>
+
+<style>
+    .listing-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .listing-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .listing-image {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+    .listing-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .listing-content {
+        padding: 0;
+    }
+
+    .heart-btn {
+        transition: all 0.2s ease;
+    }
+
+    .heart-btn:hover {
+        transform: scale(1.15);
+        background: white !important;
+    }
+
+    .heart-btn:hover i {
+        color: #FF385C !important;
+    }
+</style>

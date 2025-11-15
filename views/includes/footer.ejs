@@ -10,9 +10,22 @@
             <div class="col-md-4 mb-3">
                 <h6>Quick Links</h6>
                 <ul class="list-unstyled">
-                    <li><a href="/" class="text-decoration-none text-muted">Home</a></li>
-                    <li><a href="/listings" class="text-decoration-none text-muted">All Listings</a></li>
+                    <li><a href="/listings/explore" class="text-decoration-none text-muted">Explore</a></li>
+                    <% if (curUser) { %>
+                    <li><a href="/listings/profile" class="text-decoration-none text-muted">My Profile</a></li>
+                    <% } %>
+                    <% if (curUser && curUser.role === 'host') { %>
                     <li><a href="/listings/new" class="text-decoration-none text-muted">Add Listing</a></li>
+                    <li><a href="/host/bookings" class="text-decoration-none text-muted">Host Bookings</a></li>
+                    <li><a href="/host/dashboard" class="text-decoration-none text-muted">Host Dashboard</a></li>
+                    <% } %>
+                    <% if (curUser && curUser.role === 'user') { %>
+                    <li><a href="/listings/wishlist" class="text-decoration-none text-muted">Wishlist</a></li>
+                    <li><a href="/user/bookings" class="text-decoration-none text-muted">My Bookings</a></li>
+                    <% } %>
+                    <% if (curUser && curUser.role === 'admin') { %>
+                    <li><a href="/admin/dashboard" class="text-decoration-none text-muted">Admin Dashboard</a></li>
+                    <% } %>
                 </ul>
             </div>
             <div class="col-md-4 mb-3">
@@ -24,9 +37,6 @@
                 </div>
             </div>
         </div>
-        <hr>
-        <div class="text-center text-muted">
-            <p class="mb-0">&copy; 2024 Wanderlust. All rights reserved.</p>
-        </div>
+       
     </div>
 </footer>

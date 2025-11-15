@@ -8,9 +8,12 @@ import Wishlist from '../models/wishlist.js'
 /* -------------------------------------------------------------------------- */
 /*                              listing functions                             */
 /* -------------------------------------------------------------------------- */
-
 export const addListing = asyncWarp(async (req, res, next) => {
+      console.log("=== DEBUG ===");
+    console.log("req.body:", req.body);
+    console.log("req.file:", req.file);
     const listingData = req.body.listing || req.body;
+    
     if (req.file) {
         listingData.image = {
             url: req.file.secure_url,
@@ -19,28 +22,35 @@ export const addListing = asyncWarp(async (req, res, next) => {
     }
     const newListing = new Listing(listingData);
     newListing.owner = req.user._id;
+    
     await newListing.save();
 
     console.log("Listing saved:", newListing._id);
 
     req.flash("success", "New listing created");
     return res.redirect('/listings');
-});
+})
 
 export const getAllListing = asyncWarp(async (req, res) => {
-    if (!req.query.category) {
-        const listings = await Listing.find();
-        res.render('home.ejs', { listings });
-    } else {
-        const { category } = req.query;
-        let filter = {};
-        if (category && category !== 'all') {
-            filter.category = category;
-        }
-        const listings = await Listing.find(filter).populate('owner')
-            .populate('reviews');
-        res.render('home.ejs', { listings });
+    // Home page - show featured listings only (limit to first 8)
+    const listings = await Listing.find().populate('reviews').limit(8);
+    res.render('home.ejs', { listings });
+})
+
+export const getExploreListing = asyncWarp(async (req, res) => {
+    // Explore page - show all listings with optional filters
+    const { location, category } = req.query;
+    let filter = {};
+    
+    if (location) {
+        filter.location = { $regex: location, $options: 'i' };
     }
+    if (category && category !== 'all') {
+        filter.category = category;
+    }
+    
+    const listings = await Listing.find(filter).populate('owner').populate('reviews');
+    res.render('explore.ejs', { listings });
 })
 
 export const getListing = asyncWarp(async (req, res, next) => {

@@ -100,16 +100,7 @@
                             </div>
                         </div>
 
-                        <!-- Password Strength Indicator -->
-                        <div class="mb-4">
-                            <div class="d-flex gap-1" style="height: 4px;">
-                                <div class="flex-fill" style="background: #DDDDDD; border-radius: 2px;"></div>
-                                <div class="flex-fill" style="background: #DDDDDD; border-radius: 2px;"></div>
-                                <div class="flex-fill" style="background: #DDDDDD; border-radius: 2px;"></div>
-                                <div class="flex-fill" style="background: #DDDDDD; border-radius: 2px;"></div>
-                            </div>
-                            <p class="mb-0 mt-1" style="font-size: 0.8rem; color: #717171;">Password strength: <span id="strength">Weak</span></p>
-                        </div>
+                   
 
                         <!-- Terms & Conditions -->
                         <div class="mb-4">
@@ -137,24 +128,9 @@
                         <!-- Divider -->
                         <div class="position-relative my-4">
                             <hr style="border-color: #DDDDDD;">
-                            <span class="position-absolute top-50 start-50 translate-middle px-3" 
-                                style="background: white; color: #717171; font-size: 0.875rem;">or sign up with</span>
                         </div>
 
-                        <!-- Social Sign Up Buttons -->
-                        <div class="d-grid gap-2 mb-4">
-                            <button type="button" class="btn btn-lg d-flex align-items-center justify-content-center gap-2" 
-                                style="background: white; color: #222222; border: 2px solid #DDDDDD; border-radius: 8px; font-weight: 500; padding: 12px;">
-                                <i class="bi bi-google" style="color: #DB4437;"></i>
-                                Sign up with Google
-                            </button>
-                            <button type="button" class="btn btn-lg d-flex align-items-center justify-content-center gap-2" 
-                                style="background: white; color: #222222; border: 2px solid #DDDDDD; border-radius: 8px; font-weight: 500; padding: 12px;">
-                                <i class="bi bi-facebook" style="color: #4267B2;"></i>
-                                Sign up with Facebook
-                            </button>
-                        </div>
-
+                     
                         <!-- Login Link -->
                         <div class="text-center mt-4">
                             <p style="color: #717171; font-size: 0.95rem;">
@@ -187,37 +163,7 @@
         }
     }
 
-    // Password strength indicator
-    document.getElementById('password').addEventListener('input', function(e) {
-        const password = e.target.value;
-        const strengthBars = document.querySelectorAll('.d-flex.gap-1 > div');
-        const strengthText = document.getElementById('strength');
-        
-        let strength = 0;
-        if (password.length >= 6) strength++;
-        if (password.length >= 10) strength++;
-        if (/[A-Z]/.test(password) && /[a-z]/.test(password)) strength++;
-        if (/[0-9]/.test(password)) strength++;
-        
-        const colors = ['#FF385C', '#FFA500', '#FFC107', '#4CAF50'];
-        const labels = ['Weak', 'Fair', 'Good', 'Strong'];
-        
-        strengthBars.forEach((bar, index) => {
-            if (index < strength) {
-                bar.style.background = colors[strength - 1];
-            } else {
-                bar.style.background = '#DDDDDD';
-            }
-        });
-        
-        if (password.length > 0) {
-            strengthText.textContent = labels[strength - 1] || 'Weak';
-            strengthText.style.color = colors[strength - 1] || '#FF385C';
-        } else {
-            strengthText.textContent = 'Weak';
-            strengthText.style.color = '#717171';
-        }
-    });
+   
 
     // Form validation
     (function() {

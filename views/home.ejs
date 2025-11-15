@@ -13,7 +13,7 @@
                     <p class="lead mb-4 fs-4" style="font-weight: 300; opacity: 0.95;">
                         Discover amazing places to stay around the world
                     </p>
-                    <a href="/listings" class="btn btn-lg px-5 py-3 shadow-lg"
+                    <a href="/listings/explore" class="btn btn-lg px-5 py-3 shadow-lg"
                         style="background: white; color: #FF385C; border-radius: 50px; font-weight: 600; border: none; font-size: 1rem;">
                         <i class="bi bi-compass me-2"></i>Explore Listings
                     </a>
@@ -35,69 +35,146 @@
     <div class="container my-5 py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="mb-0" style="font-weight: 600; color: #222222; font-size: 1.75rem;">Featured Stays</h2>
-            <div class="d-flex gap-2">
-                <button class="btn btn-outline-secondary btn-sm rounded-pill"
-                    style="border-color: #DDDDDD; color: #717171;">
-                    <i class="bi bi-funnel me-1"></i>Filters
-                </button>
-            </div>
         </div>
 
-        <% if (listings && listings.length> 0) { %>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-                <% listings.forEach(listing=> { %>
+        <% if (listings && listings.length > 0) { %>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+                <% listings.forEach(listing => { %>
                     <div class="col">
                         <a href="/listings/<%= listing._id %>" class="text-decoration-none">
-                            <div class="listing-card">
+                            <div class="listing-card h-100">
                                 <div class="position-relative mb-2">
                                     <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>"
                                         class="listing-image" alt="<%= listing.title %>">
-                                   <!-- <div class="z-3">
-                                     <form action="/listings/wishlist/<%= listing._id %>" method="POST">
-                                        <button class="btn btn-sm position-absolute top-0 end-0 m-2 heart-btn"
-                                            style="background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0;">
-                                            <i class="bi bi-heart" style="color: #222222;">Added</i>
+                                    <% if (curUser) { %>
+                                    <form action="/listings/wishlist/<%= listing._id %>" method="POST" class="position-absolute top-0 end-0 m-2" onclick="event.stopPropagation();">
+                                        <button type="submit" class="btn btn-sm heart-btn"
+                                            style="background: rgba(255, 255, 255, 0.9); border: none; border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-heart" style="color: #222222; font-size: 1rem;"></i>
                                         </button>
                                     </form>
-                                   </div> -->
+                                    <% } %>
                                 </div>
                                 <div class="listing-content">
-                                    <div class="d-flex justify-content-between align-items-start mb-1">
-                                        <h6 class="mb-0 listing-title"
-                                            style="font-weight: 600; color: #222222; font-size: 0.95rem;">
-                                            <%= listing.title %>
-                                        </h6>
-                                    </div>
-                                    <p class="text-muted mb-1" style="font-size: 0.875rem; color: #717171;">
+                                    <h6 class="mb-1 listing-title" style="font-weight: 600; color: #222222; font-size: 0.95rem;">
+                                        <%= listing.title %>
+                                    </h6>
+                                    <p class="text-muted mb-2" style="font-size: 0.875rem; color: #717171;">
                                         <i class="bi bi-geo-alt me-1" style="font-size: 0.8rem;"></i>
                                         <%= listing.location %>
                                     </p>
-                                    <p class="mb-0">
-                                        <span style="font-weight: 600; color: #222222; font-size: 0.95rem;">₹<%=
-                                                listing.price ? listing.price.toLocaleString() : 'N/A' %></span>
-                                        <span style="font-size: 0.875rem; color: #717171; font-weight: 400;"> /
-                                            night</span>
-                                    </p>
-                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <span style="font-weight: 600; color: #222222; font-size: 0.95rem;">₹<%= listing.price ? listing.price.toLocaleString() : 'N/A' %></span>
+                                            <span style="font-size: 0.875rem; color: #717171;"> / night</span>
+                                        </span>
+                                        <% if (listing.reviews && listing.reviews.length > 0) { %>
+                                        <span style="font-size: 0.85rem; color: #222222;">
+                                            <i class="bi bi-star-fill" style="color: #FF385C;"></i>
+                                            <strong><%= (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / listing.reviews.length).toFixed(1) %></strong>
+                                        </span>
+                                        <% } %>
+                                    </div>
                                 </div>
                             </div>
                         </a>
                     </div>
-                    <% }) %>
+                <% }) %>
             </div>
-            <% } else { %>
-                <div class="text-center py-5">
-                    <div class="mb-4">
-                        <i class="bi bi-house-slash" style="font-size: 4rem; color: #DDDDDD;"></i>
-                    </div>
-                    <h4 class="mb-3" style="color: #222222; font-weight: 600;">No listings found</h4>
-                    <p class="text-muted mb-4">Be the first to share an amazing place</p>
-                    <a href="/listings/new" class="btn px-4 py-2"
-                        style="background: #FF385C; color: white; border-radius: 50px; font-weight: 500; border: none;">
-                        <i class="bi bi-plus-circle me-2"></i>Create First Listing
+            <div class="text-center mb-5">
+                <a href="/listings/explore" class="btn btn-lg px-5 py-3" 
+                    style="background: #FF385C; color: white; border-radius: 50px; font-weight: 600; border: none; font-size: 1rem;">
+                    <i class="bi bi-search me-2"></i>View More Listings
+                </a>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="bg-light py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-2" style="color: #222222;">Explore by Category</h2>
+                <p class="lead text-muted">Find the perfect accommodation for your style</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <a href="/listings/explore?category=apartment" class="text-decoration-none">
+                        <div class="category-card text-center p-4" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer;">
+                            <i class="bi bi-building" style="font-size: 2.5rem; color: #FF385C; margin-bottom: 12px; display: block;"></i>
+                            <h6 style="font-weight: 600; color: #222222;">Apartments</h6>
+                            <p style="font-size: 0.85rem; color: #717171; margin-bottom: 0;">Modern city living</p>
+                        </div>
                     </a>
                 </div>
-                <% } %>
+                <div class="col-md-3 col-sm-6">
+                    <a href="/listings/explore?category=villa" class="text-decoration-none">
+                        <div class="category-card text-center p-4" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer;">
+                            <i class="bi bi-house-check" style="font-size: 2.5rem; color: #FF385C; margin-bottom: 12px; display: block;"></i>
+                            <h6 style="font-weight: 600; color: #222222;">Villas</h6>
+                            <p style="font-size: 0.85rem; color: #717171; margin-bottom: 0;">Luxury getaways</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a href="/listings/explore?category=beach" class="text-decoration-none">
+                        <div class="category-card text-center p-4" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer;">
+                            <i class="bi bi-water" style="font-size: 2.5rem; color: #FF385C; margin-bottom: 12px; display: block;"></i>
+                            <h6 style="font-weight: 600; color: #222222;">Beach Homes</h6>
+                            <p style="font-size: 0.85rem; color: #717171; margin-bottom: 0;">Seaside escapes</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a href="/listings/explore?category=mountains" class="text-decoration-none">
+                        <div class="category-card text-center p-4" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer;">
+                            <i class="bi bi-cloud" style="font-size: 2.5rem; color: #FF385C; margin-bottom: 12px; display: block;"></i>
+                            <h6 style="font-weight: 600; color: #222222;">Mountains</h6>
+                            <p style="font-size: 0.85rem; color: #717171; margin-bottom: 0;">Nature retreats</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Why Wanderlust Section -->
+    <div class="container my-5 py-4">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-2" style="color: #222222;">Why Choose Wanderlust?</h2>
+            <p class="lead text-muted">Everything you need for the perfect stay</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="p-4 text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-shield-check" style="font-size: 2.5rem; color: #FF385C;"></i>
+                    </div>
+                    <h5 style="font-weight: 600; color: #222222; margin-bottom: 12px;">Secure & Safe</h5>
+                    <p style="color: #717171; line-height: 1.6;">All bookings are secure with verified hosts and properties. We verify every listing to ensure your safety.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-star" style="font-size: 2.5rem; color: #FF385C;"></i>
+                    </div>
+                    <h5 style="font-weight: 600; color: #222222; margin-bottom: 12px;">Trusted Reviews</h5>
+                    <p style="color: #717171; line-height: 1.6;">Read honest reviews from real guests. Make informed decisions based on verified experiences.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-headset" style="font-size: 2.5rem; color: #FF385C;"></i>
+                    </div>
+                    <h5 style="font-weight: 600; color: #222222; margin-bottom: 12px;">24/7 Support</h5>
+                    <p style="color: #717171; line-height: 1.6;">Our support team is always ready to help you. Get instant assistance whenever you need it.</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <style>
@@ -128,6 +205,16 @@
         .category-item:hover i,
         .category-item:hover div {
             color: #222222 !important;
+        }
+
+        .category-card {
+            border: 1px solid #DDDDDD;
+        }
+
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(255, 56, 92, 0.15) !important;
+            border-color: #FF385C;
         }
 
         .listing-card {
