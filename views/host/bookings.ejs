@@ -1,0 +1,75 @@
+<% layout('layout.ejs') %>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold" style="color: #222222;">
+                <i class="bi bi-calendar-check me-2" style="color: #FF385C;"></i>Manage Bookings
+            </h2>
+            <p class="text-muted">View and manage all your property bookings</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: #F7F7F7;">
+                        <tr>
+                            <th class="border-0 p-3">Booking ID</th>
+                            <th class="border-0 p-3">Guest</th>
+                            <th class="border-0 p-3">Listing</th>
+                            <th class="border-0 p-3">Check In</th>
+                            <th class="border-0 p-3">Check Out</th>
+                            <th class="border-0 p-3">Guests</th>
+                            <th class="border-0 p-3">Total</th>
+                            <th class="border-0 p-3">Status</th>
+                            <th class="border-0 p-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (bookings.length > 0) { %>
+                            <% bookings.forEach(booking => { %>
+                                <tr>
+                                    <td class="p-3"><small class="text-muted">#<%= booking._id.toString().slice(-6) %></small></td>
+                                    <td class="p-3">
+                                        <div><%= booking.user.username %></div>
+                                        <small class="text-muted"><%= booking.user.email %></small>
+                                    </td>
+                                    <td class="p-3"><%= booking.listing.title %></td>
+                                    <td class="p-3"><%= new Date(booking.checkIn).toLocaleDateString() %></td>
+                                    <td class="p-3"><%= new Date(booking.checkOut).toLocaleDateString() %></td>
+                                    <td class="p-3"><%= booking.guests %></td>
+                                    <td class="p-3 fw-bold">₹<%= booking.totalPrice.toLocaleString() %></td>
+                                    <td class="p-3">
+                                        <span class="badge rounded-pill px-3 py-2" 
+                                            style="background: <%= booking.status === 'confirmed' ? '#28a745' : booking.status === 'pending' ? '#ffc107' : booking.status === 'completed' ? '#17a2b8' : '#6c757d' %>; color: white;">
+                                            <%= booking.status %>
+                                        </span>
+                                    </td>
+                                    <td class="p-3">
+                                        <% if (booking.status === 'pending') { %>
+                                            <form action="/host/bookings/<%= booking._id %>/update" method="POST" class="d-inline">
+                                                <input type="hidden" name="status" value="confirmed">
+                                                <button class="btn btn-sm btn-success rounded-pill px-3" type="submit">
+                                                    <i class="bi bi-check-circle"></i> Confirm
+                                                </button>
+                                            </form>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="9" class="text-center p-5 text-muted">
+                                    <i class="bi bi-inbox" style="font-size: 3rem; display: block; margin-bottom: 1rem; color: #DDDDDD;"></i>
+                                    No bookings yet
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

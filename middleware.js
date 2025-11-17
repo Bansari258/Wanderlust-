@@ -15,8 +15,25 @@ export const redirectUrl = (req, res, next) => {
 	}
 	next()
 }
+export const isHost = (req, res, next) => {
+	if (!req.isAuthenticated() || (req.user.role !== 'host' && req.user.role !== 'admin')) {
+		req.flash("error", "You must be a host to access this page!");
+		return res.redirect('/listings');
+	}
+	next();
+}
+
+export const isAdmin = (req, res, next) => {
+	if (!req.isAuthenticated() || req.user.role !== 'admin') {
+		req.flash("error", "You must be an admin to access this page!");
+		return res.redirect('/listings');
+	}
+	next();
+}
+
+
 export const isOwner = async (req, res, next) => {
-	let {id} = req.params;
+	let { id } = req.params;
 	let listing = await Listing.findById(id);
 	if (!listing.owner._id.equals(res.locals.curUser._id)) {
 		req.flash("error", "You don't have  permission to access this ")
@@ -26,7 +43,7 @@ export const isOwner = async (req, res, next) => {
 }
 
 export const isReviewOwner = async (req, res, next) => {
-	let {id,reviewId} = req.params;
+	let { id, reviewId } = req.params;
 	let review = await Review.findById(reviewId);
 	if (!review.author._id.equals(res.locals.curUser._id)) {
 		req.flash("error", "You don't have  permission to delete this review ")
@@ -34,5 +51,4 @@ export const isReviewOwner = async (req, res, next) => {
 	}
 	next()
 }
-
 

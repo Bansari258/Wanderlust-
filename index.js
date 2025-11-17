@@ -14,6 +14,9 @@ import User from './models/user.js';
 import dotenv from 'dotenv'
 import Listing from './models/listing.js';
 import MongoStore from 'connect-mongo';
+import hostRouter from './hostRoutes.js';
+import adminRouter from './adminRoutes.js';
+import bookingRouter from './bookingRoutes.js';
 const app = express();
 app.use(express.json());
 
@@ -65,6 +68,7 @@ passport.use(new LocalStrategy(User.authenticate()))
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
+
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
@@ -72,8 +76,16 @@ app.use((req, res, next) => {
     next();
 })
 
+
+
 app.get("/", (req, res) => {
     res.redirect("/listings");
 });
 
 app.use('/listings', router);
+app.use('/host', hostRouter);
+app.use('/admin', adminRouter);
+app.use('/bookings', bookingRouter);
+app.use('/user/bookings', bookingRouter);
+
+

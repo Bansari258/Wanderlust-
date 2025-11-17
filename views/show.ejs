@@ -18,11 +18,16 @@
                     <img src="<%= listing.image.url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200' %>"
                         class="w-100" alt="<%= listing.title %>"
                         style="height: 500px; object-fit: cover; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-                    <button class="btn btn-sm position-absolute top-0 end-0 m-3"
-                        style="background: rgba(255, 255, 255, 0.95); border: none; border-radius: 8px; padding: 8px 12px; font-weight: 500;">
-                        <i class="bi bi-heart me-1" style="color: #222222;"></i>
-                        <span style="color: #222222;">Save</span>
-                    </button>
+                    <% if (curUser) { %>
+                        <form action="/listings/wishlist/<%= listing._id %>" method="POST"
+                            class="position-absolute top-0 end-0 m-3" >
+                            <button type="submit" class="btn btn-sm" id="wishlistBtn" onclick="toggleWishlist()"
+                                style="background: rgba(255, 255, 255, 0.95); border: none; border-radius: 8px; padding: 8px 12px; font-weight: 500; cursor: pointer;">
+                                <i class="bi bi-heart" style="color: #222222;"></i>
+    
+                            </button>
+                        </form>
+                        <% } %>
                 </div>
 
                 <!-- Listing Details -->
@@ -34,16 +39,12 @@
                         <span style="color: #717171; font-size: 0.95rem;">
                             <i class="bi bi-geo-alt me-1"></i>
                             <%= listing.location %>, <%= listing.country %>
-                        </span> <br>
-                        <span>
+                        </span>
+                        <span style="color: #717171; font-size: 0.95rem;">
+                            <i class="bi bi-tag me-1"></i>
                             <%= listing.category %>
                         </span>
                     </div>
-                    <form action="/listings/wishlist/<%= listing._id %>" method="POST">
-                        <button class="btn btn-sm position-relative m-2 btn-danger">
-                            <!-- <i class="bi bi-heart" style="color: #222222;"></i> --> wishlist
-                        </button>
-                    </form>
                     <hr style="border-color: #DDDDDD;">
                 </div>
 
@@ -218,64 +219,73 @@
                                 </h3>
                             </div>
 
-                            <form class="mb-3">
-                                <div class="row g-0 mb-3"
-                                    style="border: 1px solid #DDDDDD; border-radius: 8px; overflow: hidden;">
-                                    <div class="col-6 p-3" style="border-right: 1px solid #DDDDDD;">
-                                        <label
-                                            style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Check-in</label>
-                                        <input type="date" class="form-control border-0 p-0 mt-1"
-                                            style="font-size: 0.9rem;">
+                            <% if (curUser && !curUser._id.equals(listing.owner._id)) { %>
+                                <form action="/bookings/<%= listing._id %>" method="POST" class="mb-3">
+                                    <div class="row g-0 mb-3"
+                                        style="border: 1px solid #DDDDDD; border-radius: 8px; overflow: hidden;">
+                                        <div class="col-6 p-3" style="border-right: 1px solid #DDDDDD;">
+                                            <label
+                                                style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Check-in</label>
+                                            <input type="date" name="checkIn" class="form-control border-0 p-0 mt-1"
+                                                style="font-size: 0.9rem;" required>
+                                        </div>
+                                        <div class="col-6 p-3">
+                                            <label
+                                                style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Checkout</label>
+                                            <input type="date" name="checkOut" class="form-control border-0 p-0 mt-1"
+                                                style="font-size: 0.9rem;" required>
+                                        </div>
                                     </div>
-                                    <div class="col-6 p-3">
+
+                                    <div class="p-3 mb-3" style="border: 1px solid #DDDDDD; border-radius: 8px;">
                                         <label
-                                            style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Checkout</label>
-                                        <input type="date" class="form-control border-0 p-0 mt-1"
-                                            style="font-size: 0.9rem;">
+                                            style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Guests</label>
+                                        <input type="number" name="guests" min="1" value="1"
+                                            class="form-control border-0 p-0 mt-1" style="font-size: 0.9rem;" required>
                                     </div>
-                                </div>
 
-                                <div class="p-3 mb-3" style="border: 1px solid #DDDDDD; border-radius: 8px;">
-                                    <label
-                                        style="font-size: 0.75rem; font-weight: 600; color: #222222; text-transform: uppercase;">Guests</label>
-                                    <select class="form-select border-0 p-0 mt-1" style="font-size: 0.9rem;">
-                                        <option>1 guest</option>
-                                        <option>2 guests</option>
-                                        <option>3 guests</option>
-                                        <option>4 guests</option>
-                                        <option>5+ guests</option>
-                                    </select>
-                                </div>
+                                    <button type="submit" class="btn w-100 py-3 mb-3"
+                                        style="background: linear-gradient(90deg, #FF385C 0%, #E31C5F 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">
+                                        Reserve
+                                    </button>
+                                </form>
+                                <% } else if (curUser) { %>
+                                    <div class="alert alert-info text-center" style="border-radius: 12px;">
+                                        <i class="bi bi-info-circle me-2"></i>This is your listing
+                                    </div>
+                                    <% } else { %>
+                                        <a href="/listings/login" class="btn w-100 py-3 mb-3"
+                                            style="background: linear-gradient(90deg, #FF385C 0%, #E31C5F 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">
+                                            Log in to book
+                                        </a>
+                                        <% } %>
 
-                                <button type="button" class="btn w-100 py-3 mb-3"
-                                    style="background: linear-gradient(90deg, #FF385C 0%, #E31C5F 100%); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">
-                                    Reserve
-                                </button>
-                            </form>
+                                            <p class="text-center mb-3" style="color: #717171; font-size: 0.875rem;">You
+                                                won't be
+                                                charged yet</p>
 
-                            <p class="text-center mb-3" style="color: #717171; font-size: 0.875rem;">You won't be
-                                charged yet</p>
+                                            <div class="d-flex justify-content-between mb-2 pb-3"
+                                                style="border-bottom: 1px solid #DDDDDD;">
+                                                <span style="color: #222222; font-size: 0.9rem;">₹<%=
+                                                        listing.price.toLocaleString() %>
+                                                        × 5 nights</span>
+                                                <span style="color: #222222; font-size: 0.9rem; font-weight: 500;">₹<%=
+                                                        (listing.price * 5).toLocaleString() %></span>
+                                            </div>
 
-                            <div class="d-flex justify-content-between mb-2 pb-3"
-                                style="border-bottom: 1px solid #DDDDDD;">
-                                <span style="color: #222222; font-size: 0.9rem;">₹<%= listing.price.toLocaleString() %>
-                                        × 5 nights</span>
-                                <span style="color: #222222; font-size: 0.9rem; font-weight: 500;">₹<%= (listing.price *
-                                        5).toLocaleString() %></span>
-                            </div>
+                                            <div class="d-flex justify-content-between mb-2 pb-3"
+                                                style="border-bottom: 1px solid #DDDDDD;">
+                                                <span style="color: #222222; font-size: 0.9rem;">Service fee</span>
+                                                <span style="color: #222222; font-size: 0.9rem; font-weight: 500;">₹<%=
+                                                        Math.round(listing.price * 5 * 0.1).toLocaleString() %></span>
+                                            </div>
 
-                            <div class="d-flex justify-content-between mb-2 pb-3"
-                                style="border-bottom: 1px solid #DDDDDD;">
-                                <span style="color: #222222; font-size: 0.9rem;">Service fee</span>
-                                <span style="color: #222222; font-size: 0.9rem; font-weight: 500;">₹<%=
-                                        Math.round(listing.price * 5 * 0.1).toLocaleString() %></span>
-                            </div>
-
-                            <div class="d-flex justify-content-between pt-2">
-                                <span style="color: #222222; font-size: 1rem; font-weight: 600;">Total</span>
-                                <span style="color: #222222; font-size: 1rem; font-weight: 600;">₹<%=
-                                        Math.round(listing.price * 5 * 1.1).toLocaleString() %></span>
-                            </div>
+                                            <div class="d-flex justify-content-between pt-2">
+                                                <span
+                                                    style="color: #222222; font-size: 1rem; font-weight: 600;">Total</span>
+                                                <span style="color: #222222; font-size: 1rem; font-weight: 600;">₹<%=
+                                                        Math.round(listing.price * 5 * 1.1).toLocaleString() %></span>
+                                            </div>
                         </div>
                     </div>
 
@@ -296,3 +306,22 @@
             height: 20px;
         }
     </style>
+    <script>
+        //toggle wishlist 
+        const wishlistBtn = document.getElementById('wishlistBtn');
+        const wishlistClass = wishlistBtn.querySelector('i').classList;
+        function toggleWishlist() {
+            if (wishlistClass.contains('bi-heart')) {
+                wishlistClass.remove('bi-heart');
+                wishlistClass.add('bi-heart-fill');
+                wishlistClass.style.color = '#FF385C';
+                wishlistBtn.querySelector('span').style.color = '#FF385C';
+            } else {
+                wishlistClass.remove('bi-heart-fill');
+                wishlistClass.add('bi-heart');
+                wishlistClass.style.color = '#222222';
+                wishlistBtn.querySelector('span').style.color = '#222222';
+            }
+
+        }
+    </script>

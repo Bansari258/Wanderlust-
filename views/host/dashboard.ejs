@@ -1,0 +1,171 @@
+<% layout('layout.ejs') %>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold" style="color: #222222;">
+                <i class="bi bi-shop me-2" style="color: #FF385C;"></i>Host Dashboard
+            </h2>
+            <p class="text-muted">Manage your listings and bookings</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Listings</p>
+                            <h3 class="fw-bold mb-0" style="color: #222222;"><%= listings.length %></h3>
+                        </div>
+                        <div class="p-3 rounded-circle" style="background: rgba(255, 56, 92, 0.1);">
+                            <i class="bi bi-house-door" style="font-size: 1.5rem; color: #FF385C;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Bookings</p>
+                            <h3 class="fw-bold mb-0" style="color: #222222;"><%= bookings.length %></h3>
+                        </div>
+                        <div class="p-3 rounded-circle" style="background: rgba(255, 56, 92, 0.1);">
+                            <i class="bi bi-calendar-check" style="font-size: 1.5rem; color: #FF385C;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Pending Bookings</p>
+                            <h3 class="fw-bold mb-0" style="color: #222222;">
+                                <%= bookings.filter(b => b.status === 'pending').length %>
+                            </h3>
+                        </div>
+                        <div class="p-3 rounded-circle" style="background: rgba(255, 56, 92, 0.1);">
+                            <i class="bi bi-clock-history" style="font-size: 1.5rem; color: #FF385C;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0 fw-bold" style="color: #222222;">Recent Bookings</h4>
+                <a href="/host/bookings" class="btn btn-sm px-4" style="background: #FF385C; color: white; border-radius: 50px; border: none;">
+                    View All
+                </a>
+            </div>
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead style="background: #F7F7F7;">
+                                <tr>
+                                    <th class="border-0 p-3">Guest</th>
+                                    <th class="border-0 p-3">Listing</th>
+                                    <th class="border-0 p-3">Check In</th>
+                                    <th class="border-0 p-3">Check Out</th>
+                                    <th class="border-0 p-3">Total</th>
+                                    <th class="border-0 p-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (bookings.length > 0) { %>
+                                    <% bookings.slice(0, 5).forEach(booking => { %>
+                                        <tr>
+                                            <td class="p-3"><%= booking.user.username %></td>
+                                            <td class="p-3"><%= booking.listing.title %></td>
+                                            <td class="p-3"><%= new Date(booking.checkIn).toLocaleDateString() %></td>
+                                            <td class="p-3"><%= new Date(booking.checkOut).toLocaleDateString() %></td>
+                                            <td class="p-3 fw-bold">₹<%= booking.totalPrice.toLocaleString() %></td>
+                                            <td class="p-3">
+                                                <span class="badge rounded-pill px-3 py-2" 
+                                                    style="background: <%= booking.status === 'confirmed' ? '#28a745' : booking.status === 'pending' ? '#ffc107' : '#6c757d' %>; color: white;">
+                                                    <%= booking.status %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center p-5 text-muted">
+                                            <i class="bi bi-inbox" style="font-size: 3rem; display: block; margin-bottom: 1rem; color: #DDDDDD;"></i>
+                                            No bookings yet
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0 fw-bold" style="color: #222222;">My Listings</h4>
+                <div class="d-flex gap-2">
+                    <a href="/host/listings" class="btn btn-sm btn-outline-secondary px-4" style="border-radius: 50px;">
+                        <i class="bi bi-list me-1"></i>View All Listings
+                    </a>
+                    <a href="/listings/new" class="btn btn-sm px-4" style="background: #FF385C; color: white; border-radius: 50px; border: none;">
+                        <i class="bi bi-plus-circle me-1"></i>Add New Listing
+                    </a>
+                </div>
+            </div>
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                <% if (listings.length > 0) { %>
+                    <% listings.forEach(listing => { %>
+                        <div class="col">
+                            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                                <img src="<%= listing.image.url %>" class="card-img-top" style="height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                                <div class="card-body">
+                                    <h6 class="fw-bold mb-2" style="color: #222222;"><%= listing.title %></h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-geo-alt me-1"></i><%= listing.location %>
+                                    </p>
+                                    <p class="mb-3">
+                                        <span class="fw-bold" style="color: #222222;">₹<%= listing.price.toLocaleString() %></span>
+                                        <span class="text-muted small"> / night</span>
+                                    </p>
+                                    <div class="d-flex gap-2">
+                                        <a href="/listings/<%= listing._id %>/edit" class="btn btn-sm btn-outline-secondary rounded-pill flex-grow-1">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <a href="/listings/<%= listing._id %>" class="btn btn-sm rounded-pill flex-grow-1" style="background: #FF385C; color: white; border: none;">
+                                            View
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-house-slash" style="font-size: 4rem; color: #DDDDDD;"></i>
+                        <h5 class="mt-3 mb-2" style="color: #222222;">No listings yet</h5>
+                        <p class="text-muted">Start by adding your first property</p>
+                        <a href="/listings/new" class="btn px-4 py-2 mt-2" style="background: #FF385C; color: white; border-radius: 50px; border: none;">
+                            <i class="bi bi-plus-circle me-2"></i>Add Listing
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
